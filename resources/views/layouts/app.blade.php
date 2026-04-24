@@ -8,6 +8,10 @@
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    {{-- Animate.css untuk efek pop-up yang halus --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    {{-- SweetAlert2 Library --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <style>
@@ -16,6 +20,11 @@
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 10px; }
         #sidebar { transition: transform 0.3s ease-in-out; }
+        
+        /* Reset padding default swal agar lebih rapi */
+        .swal2-popup {
+            padding: 1.5rem !important;
+        }
     </style>
 </head>
 <body class="bg-gray-50 antialiased">
@@ -36,9 +45,8 @@
             <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
                 <p class="text-[10px] font-bold text-indigo-300 uppercase px-4 mb-4 tracking-[0.2em] opacity-60">Siswa Menu</p>
                 
-                {{-- 1. Login/Dashboard (Sudah Login) --}}
                 <a href="{{ route('user.dashboard') }}" 
-                   class="flex items-center p-4 {{ request()->routeIs('user.dashboard') ? 'bg-indigo-800 shadow-lg border border-indigo-400/30' : 'hover:bg-indigo-800/30' }} rounded-2xl transition group">
+                   class="flex items-center p-4 {{ request()->routeIs('user.dashboard') ? 'bg-indigo-800 shadow-lg border border-indigo-400/30' : 'hover:bg-indigo-800/30' }} rounded-2xl transition group text-white">
                     <i class="fas fa-th-large mr-4 text-lg {{ request()->routeIs('user.dashboard') ? 'text-pink-400' : 'text-indigo-400' }}"></i> 
                     <span class="font-bold text-sm">Dashboard</span>
                 </a>
@@ -46,26 +54,23 @@
                 <div class="pt-6">
                     <p class="text-[10px] font-bold text-indigo-300 uppercase px-4 mb-4 tracking-[0.2em] opacity-60">Transaksi Utama</p>
                     
-                    {{-- 2. Melakukan Peminjaman Buku (Juga mencakup Pencarian) --}}
                     <a href="{{ route('user.peminjaman') }}" 
-                       class="flex items-center p-4 {{ request()->routeIs('user.peminjaman') ? 'bg-indigo-800 shadow-lg border border-indigo-400/30' : 'hover:bg-indigo-800/30' }} rounded-2xl transition">
-                        <i class="fas fa-book-reader mr-4 text-lg text-indigo-400"></i> 
-                        <span class="font-medium text-sm text-white">Peminjaman Buku</span>
+                       class="flex items-center p-4 {{ request()->routeIs('user.peminjaman') ? 'bg-indigo-800 shadow-lg border border-indigo-400/30' : 'hover:bg-indigo-800/30' }} rounded-2xl transition text-white">
+                        <i class="fas fa-book-reader mr-4 text-lg {{ request()->routeIs('user.peminjaman') ? 'text-pink-400' : 'text-indigo-400' }}"></i> 
+                        <span class="font-medium text-sm">Peminjaman Buku</span>
                     </a>
 
-                    {{-- 3. Melakukan Pengembalian Buku --}}
                     <a href="{{ route('user.pengembalian') }}" 
-                       class="flex items-center p-4 {{ request()->routeIs('user.pengembalian') ? 'bg-indigo-800 shadow-lg border border-indigo-400/30' : 'hover:bg-indigo-800/30' }} rounded-2xl transition">
-                        <i class="fas fa-exchange-alt mr-4 text-lg text-indigo-400"></i> 
-                        <span class="font-medium text-sm text-white">Pengembalian Buku</span>
+                       class="flex items-center p-4 {{ request()->routeIs('user.pengembalian') ? 'bg-indigo-800 shadow-lg border border-indigo-400/30' : 'hover:bg-indigo-800/30' }} rounded-2xl transition text-white">
+                        <i class="fas fa-exchange-alt mr-4 text-lg {{ request()->routeIs('user.pengembalian') ? 'text-pink-400' : 'text-indigo-400' }}"></i> 
+                        <span class="font-medium text-sm">Pengembalian Buku</span>
                     </a>
                 </div>
             </nav>
 
-            {{-- PROFILE AREA --}}
             <div class="p-6 bg-[#31115e] mt-auto shrink-0">
                 <div class="flex items-center p-3 bg-indigo-900/50 rounded-2xl border border-indigo-700/50 mb-3">
-                    <div class="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center font-bold shadow-lg mr-3 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center font-bold shadow-lg mr-3 shrink-0 uppercase text-white">
                         {{ substr(Auth::user()->name, 0, 1) }}
                     </div>
                     <div class="overflow-hidden">
@@ -83,9 +88,7 @@
             </div>
         </aside>
 
-        {{-- MAIN CONTENT --}}
         <main class="flex-1 flex flex-col min-w-0 text-indigo-950">
-            {{-- NAVBAR MOBILE --}}
             <div class="md:hidden flex items-center bg-white p-4 border-b border-gray-100 sticky top-0 z-40 shadow-sm">
                 <button onclick="toggleSidebar()" class="bg-indigo-50 text-indigo-600 p-2 rounded-lg">
                     <i class="fas fa-bars"></i>
@@ -106,6 +109,93 @@
             sidebar.classList.toggle('-translate-x-full');
             overlay.classList.toggle('hidden');
         }
+
+        // 1. Konfirmasi Pinjam
+        function konfirmasiPinjam(id, judul) {
+            Swal.fire({
+                title: '<span class="font-black uppercase italic tracking-tighter">PINJAM BUKU?</span>',
+                text: `Apakah kamu yakin ingin meminjam buku "${judul}"?`,
+                icon: 'question',
+                iconColor: '#4c1d95',
+                showCancelButton: true,
+                confirmButtonColor: '#4c1d95',
+                cancelButtonColor: '#f43f5e',
+                confirmButtonText: 'YA, PINJAM!',
+                cancelButtonText: 'BATAL',
+                borderRadius: '2rem',
+                customClass: {
+                    popup: 'rounded-[2.5rem] border-4 border-indigo-50 shadow-2xl',
+                    confirmButton: 'rounded-xl font-bold uppercase text-xs tracking-widest px-6 py-3',
+                    cancelButton: 'rounded-xl font-bold uppercase text-xs tracking-widest px-6 py-3'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('form-pinjam-' + id).submit();
+                }
+            })
+        }
+
+        // 2. Konfirmasi Kembali (Fungsi Baru agar tombol di pengembalian bekerja)
+        function konfirmasiKembali(id, judul) {
+            Swal.fire({
+                title: '<span class="font-black uppercase italic tracking-tighter">KEMBALIKAN BUKU?</span>',
+                text: `Yakin ingin mengembalikan buku "${judul}" sekarang?`,
+                icon: 'warning',
+                iconColor: '#4c1d95',
+                showCancelButton: true,
+                confirmButtonColor: '#4c1d95',
+                cancelButtonColor: '#f43f5e',
+                confirmButtonText: 'YA, KEMBALIKAN!',
+                cancelButtonText: 'BATAL',
+                borderRadius: '2rem',
+                customClass: {
+                    popup: 'rounded-[2.5rem] border-4 border-indigo-50 shadow-2xl',
+                    confirmButton: 'rounded-xl font-bold uppercase text-xs tracking-widest px-6 py-3',
+                    cancelButton: 'rounded-xl font-bold uppercase text-xs tracking-widest px-6 py-3'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('form-kembali-' + id).submit();
+                }
+            })
+        }
+
+        // 3. Alert BERHASIL
+        @if(session('success'))
+            Swal.fire({
+                icon: 'success',
+                iconColor: '#4c1d95',
+                title: '<span class="text-2xl font-black uppercase italic tracking-tighter text-indigo-950">BERHASIL!</span>',
+                text: "{{ session('success') }}",
+                confirmButtonColor: '#4c1d95',
+                confirmButtonText: 'SIAP, OKE!',
+                borderRadius: '2.5rem',
+                showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
+                hideClass: { popup: 'animate__animated animate__fadeOut animate__faster' },
+                customClass: {
+                    popup: 'rounded-[3rem] border-4 border-indigo-50 shadow-2xl',
+                    confirmButton: 'px-12 py-3 rounded-xl font-bold uppercase tracking-widest text-xs'
+                }
+            });
+        @endif
+
+        // 4. Alert ERROR
+        @if(session('error'))
+            Swal.fire({
+                icon: 'error',
+                title: '<span class="font-black uppercase italic text-indigo-950">WADUH!</span>',
+                text: "{{ session('error') }}",
+                confirmButtonColor: '#4c1d95',
+                confirmButtonText: 'MENGERTI',
+                borderRadius: '2.5rem',
+                customClass: {
+                    popup: 'rounded-[3rem] border-4 border-indigo-50 shadow-2xl',
+                    confirmButton: 'px-10 py-3 rounded-xl font-bold uppercase text-xs'
+                }
+            });
+        @endif
     </script>
+
+    @stack('scripts')
 </body>
 </html>

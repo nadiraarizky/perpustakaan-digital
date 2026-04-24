@@ -72,11 +72,35 @@ class UserController extends Controller
     public function riwayat()
     {
         $userId = Auth::id();
+        
+        // Mengambil transaksi user dengan status 'pinjam' agar muncul di daftar pengembalian
         $riwayat = Transaksi::where('anggota_id', $userId)
                             ->with('buku') 
                             ->latest()
                             ->get();
 
         return view('user.pengembalian', compact('riwayat'));
+    }
+
+    /**
+     * Fitur Kembalikan Buku: Mengubah status menjadi 'kembali'
+     */
+    public function kembalikan($id)
+    {
+        // Mencari data transaksi berdasarkan ID
+        $transaksi = Transaksi::findOrFail($id);
+
+        // Pastikan transaksi ini milik user yang sedang login
+        if ($transaksi->anggota_id != Auth::id()) {
+            return back()->with('error', 'Akses ditolak!');
+        }
+
+        // Update status dan tanggal kembali
+        $transaksi->update([
+            'status' => 'kembali',
+            'tgl_kembali' => now()
+        ]);
+
+        return back()->with('success', 'Buku telah berhasil dikembalikan!');
     }
 }

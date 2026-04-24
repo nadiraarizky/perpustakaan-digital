@@ -12,11 +12,12 @@
 
     {{-- STATS CARDS --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {{-- KARTU TOTAL BUKU --}}
         <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-[2.5rem] p-8 text-white shadow-xl shadow-indigo-100 relative overflow-hidden h-44 flex items-center group transition-all hover:scale-[1.02]">
             <div class="relative z-10 space-y-1">
                 <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">Total Buku Terdaftar</p>
                 <h3 class="text-5xl font-black italic tracking-tighter">
-                    {{ $totalBuku }} <span class="text-xs not-italic opacity-50 ml-1 tracking-widest">UNIT</span>
+                    {{ $totalBuku ?? '0' }} <span class="text-xs not-italic opacity-50 ml-1 tracking-widest">UNIT</span>
                 </h3>
                 <div class="pt-3">
                     <a href="{{ route('buku.index') }}" class="inline-flex items-center gap-2 px-5 py-2 bg-white/20 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-white hover:text-indigo-600 transition-all">
@@ -27,15 +28,17 @@
             <i class="fas fa-book absolute right-4 bottom-2 text-8xl opacity-10 group-hover:scale-110 transition-transform"></i>
         </div>
 
+        {{-- KARTU PEMINJAMAN AKTIF (DIUBAH) --}}
         <div class="bg-gradient-to-br from-rose-500 to-pink-600 rounded-[2.5rem] p-8 text-white shadow-xl shadow-rose-100 relative overflow-hidden h-44 flex items-center group transition-all hover:scale-[1.02]">
             <div class="relative z-10 space-y-1">
                 <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">Peminjaman Aktif</p>
                 <h3 class="text-5xl font-black italic tracking-tighter">
-                    {{ $pinjamAktif }} <span class="text-xs not-italic opacity-50 ml-1 tracking-widest">SISWA</span>
+                    {{ $pinjamAktif ?? '0' }} <span class="text-xs not-italic opacity-50 ml-1 tracking-widest">SISWA</span>
                 </h3>
                 <div class="pt-3">
-                    <a href="#" class="inline-flex items-center gap-2 px-5 py-2 bg-white/20 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-white hover:text-rose-600 transition-all">
-                        Data Transaksi <i class="fas fa-arrow-right text-[8px]"></i>
+                    {{-- Perbaikan: Teks diganti jadi 'Data Peminjaman' dan href diarahkan ke transaksi.index --}}
+                    <a href="{{ route('transaksi.index') }}" class="inline-flex items-center gap-2 px-5 py-2 bg-white/20 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-white hover:text-rose-600 transition-all">
+                        Data Peminjaman <i class="fas fa-arrow-right text-[8px]"></i>
                     </a>
                 </div>
             </div>
@@ -43,7 +46,7 @@
         </div>
     </div>
 
-    {{-- INFORMASI SISTEM (BAGIAN BAWAH SUDAH DIHAPUS) --}}
+    {{-- INFORMASI SISTEM --}}
     <div class="bg-white rounded-[2.5rem] shadow-sm border border-indigo-50 overflow-hidden">
         <div class="bg-indigo-50/30 px-8 py-4 border-b border-indigo-50 flex items-center gap-2">
             <i class="fas fa-info-circle text-indigo-500 text-xs"></i>

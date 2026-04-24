@@ -9,19 +9,26 @@ use Illuminate\Http\Request;
 class BukuController extends Controller
 {
     /**
-     * Menampilkan Dashboard Utama.
+     * Menampilkan Dashboard Utama Admin.
+     * Mengambil statistik untuk widget dashboard.
      */
     public function index()
     {
+        // Menghitung total buku terdaftar
         $totalBuku = Buku::count(); 
+
+        // Menghitung peminjaman yang masih aktif (belum dikembalikan)
         $pinjamAktif = Transaksi::where('status', 'pinjam')->count();
+
+        // Mengambil 5 buku terbaru untuk tabel ringkasan di dashboard
         $bukus = Buku::latest()->take(5)->get(); 
 
         return view('admin.dashboard', compact('bukus', 'totalBuku', 'pinjamAktif'));
     }
 
     /**
-     * Menampilkan Halaman Katalog Buku dengan Fitur Pencarian.
+     * Menampilkan Halaman Katalog Buku (List Data Buku).
+     * Dilengkapi fitur pencarian berdasarkan judul, penulis, atau penerbit.
      */
     public function dataBuku(Request $request)
     {
@@ -39,7 +46,7 @@ class BukuController extends Controller
     }
 
     /**
-     * Menampilkan Halaman Form Tambah Buku.
+     * Menampilkan Halaman Form Tambah Buku Baru.
      */
     public function create()
     {
@@ -61,20 +68,17 @@ class BukuController extends Controller
 
         Buku::create($request->all());
 
-        return redirect()->route('buku.index')->with('success_tambah', 'Selamat! Data buku berhasil disimpan ke katalog.');
+        return redirect()->route('buku.index')->with('success', 'Selamat! Data buku berhasil disimpan ke katalog.');
     }
 
-    // --- TAMBAHKAN KODE DI BAWAH INI ---
-
     /**
-     * Menampilkan Form Edit Buku.
+     * Menampilkan Form Edit Data Buku.
      */
     public function edit($id)
     {
-        // Mencari data buku, jika tidak ada akan error 404
+        // Mencari data buku, jika tidak ada akan menampilkan error 404
         $buku = Buku::findOrFail($id);
         
-        // Pastikan nama view ini sesuai dengan file blade edit kamu
         return view('admin.buku_edit', compact('buku'));
     }
 
@@ -97,14 +101,20 @@ class BukuController extends Controller
         return redirect()->route('buku.index')->with('success', 'Mantap! Data buku berhasil diperbarui.');
     }
 
-    // --- AKHIR KODE BARU ---
-
     /**
-     * Menghapus data buku.
+     * Menghapus data buku dari sistem.
      */
     public function destroy($id)
     {
         $buku = Buku::findOrFail($id);
+        
+        // Cek apakah buku sedang dipinjam sebelum dihapus (Opsional untuk keamanan data)
+        $sedangDipinjam = Transaksi::where('buku_id', $id)->where('status', 'pinjam')->exists();
+        
+        if ($sedangDipinjam) {
+            return redirect()->back()->with('error', 'Gagal! Buku tidak bisa dihapus karena sedang dipinjam.');
+        }
+
         $buku->delete();
 
         return redirect()->back()->with('success', 'Buku berhasil dihapus dari sistem.');
